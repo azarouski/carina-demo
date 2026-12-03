@@ -21,4 +21,12 @@ public class PreferencesPage extends AbstractPage {
         generalButton.click();
     }
 
+    public boolean isGeneralBtnPresent() {
+        return generalButton.isElementPresent();
+    }
+
+    public boolean waitUntilGeneralBtnDisappear() {
+        return generalButton.waitUntilElementDisappear(10);
+    }
+
 }

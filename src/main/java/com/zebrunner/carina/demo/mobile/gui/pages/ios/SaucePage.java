@@ -22,8 +22,12 @@ public class SaucePage extends AbstractPage {
         divElement.assertElementWithTextPresent("I am a div");
     }
     
-    public void sendComment() {
-        divElement.assertElementWithTextPresent("I am a div");
+    public void sendComment(String comment) {
+        textComment.type(comment);
+    }
+
+    public String getComment() {
+        return textComment.getAttribute("value");
     }
 
 }

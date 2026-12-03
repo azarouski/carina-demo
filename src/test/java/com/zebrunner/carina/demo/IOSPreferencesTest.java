@@ -16,6 +16,7 @@
 package com.zebrunner.carina.demo;
 
 import org.openqa.selenium.WebDriver;
+import org.testng.Assert;
 import org.testng.annotations.Test;
 
 import com.zebrunner.carina.core.IAbstractTest;
@@ -33,8 +34,11 @@ public class IOSPreferencesTest implements IAbstractTest, IMobileUtils {
         MobileContextUtils contextUtils = new MobileContextUtils();
         ((InteractsWithApps) contextUtils.getPureDriver(driver)).activateApp("com.apple.Preferences");
         PreferencesPage preferencesPage = new PreferencesPage(driver);
+        Assert.assertTrue(preferencesPage.isGeneralBtnPresent(), "Settings are not opened");
         preferencesPage.clickGeneralBtn();
+        Assert.assertTrue(preferencesPage.waitUntilGeneralBtnDisappear(), "General settings are not opened");
         driver.navigate().back();
+        Assert.assertTrue(preferencesPage.isGeneralBtnPresent(), "Back did not return to the settings");
     }
 
 }

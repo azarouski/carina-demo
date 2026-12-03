@@ -64,6 +64,11 @@ public class LoginPage extends LoginPageBase implements IMobileUtils {
     }
 
     @Override
+    public boolean isPageOpened() {
+        return loginBtn.isElementPresent();
+    }
+
+    @Override
     public boolean isLoginBtnActive() {
         return Boolean.parseBoolean(loginBtn.getAttribute("enabled"));
     }

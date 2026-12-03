@@ -15,6 +15,7 @@
  *******************************************************************************/
 package com.zebrunner.carina.demo;
 
+import org.testng.Assert;
 import org.testng.annotations.Test;
 
 import com.zebrunner.carina.core.IAbstractTest;
@@ -26,10 +27,11 @@ public class IOSSafariTest implements IAbstractTest, IMobileUtils {
     @Test
     public void safariTest() {
         SaucePage saucePage = new SaucePage(getDriver());
-        saucePage.openURL("http://saucelabs.com/test/guinea-pig");
-        
+        saucePage.openURL("https://saucelabs.com/test/guinea-pig");
+
         saucePage.verifyElementText();
-        saucePage.sendComment();
+        saucePage.sendComment("This is a comment");
+        Assert.assertEquals(saucePage.getComment(), "This is a comment", "The comment was not typed");
     }
 
 }
