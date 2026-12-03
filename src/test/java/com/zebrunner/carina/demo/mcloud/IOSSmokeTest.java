@@ -71,7 +71,7 @@ public class IOSSmokeTest extends AbstractMcloudSmokeTest {
     @TestLabel(name = "feature", value = { "mobile", "mcloud", "smoke" })
     public void testSettingsNavigation() {
         WebDriver driver = pure(startSession("settings", settingsOptions()));
-        waitFor(driver).until(ExpectedConditions.elementToBeClickable(GENERAL)).click();
+        scrollToMiddle(driver, GENERAL).click();
         waitFor(driver).until(ExpectedConditions.presenceOfElementLocated(BACK_BUTTON));
         waitFor(driver).until(ExpectedConditions.invisibilityOfElementLocated(GENERAL));
         driver.navigate().back();

@@ -12,14 +12,19 @@ import java.util.Map;
 import javax.imageio.ImageIO;
 
 import org.apache.commons.lang3.StringUtils;
+import org.openqa.selenium.By;
 import org.openqa.selenium.Capabilities;
+import org.openqa.selenium.Dimension;
 import org.openqa.selenium.HasCapabilities;
 import org.openqa.selenium.MutableCapabilities;
 import org.openqa.selenium.OutputType;
+import org.openqa.selenium.Rectangle;
 import org.openqa.selenium.TakesScreenshot;
 import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebElement;
 import org.openqa.selenium.WrapsDriver;
 import org.openqa.selenium.support.decorators.Decorated;
+import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -201,6 +206,27 @@ public abstract class AbstractMcloudSmokeTest implements IAbstractTest {
             throw new SkipException("The session got a dummy device, which runs no real app: set MCLOUD_ANDROID_REAL_DEVICE_NAME "
                     + "(or MCLOUD_ANDROID_REAL_UDID) to the real devices");
         }
+    }
+
+    /**
+     * iOS: drags the screen until the element is off the bars at the top and the bottom of the screen (the floating
+     * search bar of Settings covers the rows under it, a tap there hits the bar).
+     */
+    protected static WebElement scrollToMiddle(WebDriver driver, By locator) {
+        Dimension window = pure(driver).manage().window().getSize();
+        for (int i = 0; i < 5; i++) {
+            WebElement element = waitFor(driver).until(ExpectedConditions.presenceOfElementLocated(locator));
+            Rectangle rect = element.getRect();
+            boolean low = rect.getY() + rect.getHeight() > window.getHeight() * 0.75;
+            boolean high = rect.getY() < window.getHeight() * 0.2;
+            if (!low && !high) {
+                return element;
+            }
+            executeMobile(driver, "dragFromToForDuration", Map.of("duration", 0.5,
+                    "fromX", window.getWidth() / 2, "toX", window.getWidth() / 2,
+                    "fromY", window.getHeight() * (low ? 0.6 : 0.4), "toY", window.getHeight() * (low ? 0.4 : 0.6)));
+        }
+        throw new AssertionError("Cannot scroll " + locator + " to the middle of the screen");
     }
 
     protected static Object executeMobile(WebDriver driver, String command, Map<String, ?> args) {
