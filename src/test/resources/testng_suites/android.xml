@@ -12,6 +12,13 @@
 
 	<parameter name="jenkinsMobileDefaultPool" value="ANY" />
 
+	<!-- a Zebrunner MCloud farm of MCLOUD_URL (see README.md); nothing changes without it -->
+	<parameter name="mcloud.pool" value="android.real" />
+	<parameter name="mcloud.capabilities" value="app=https://qaprosoft.s3-us-west-2.amazonaws.com/carinademoexample.apk" />
+	<listeners>
+		<listener class-name="com.zebrunner.carina.demo.mcloud.McloudListener" />
+	</listeners>
+
  	<parameter name="jenkinsRegressionPipeline" value="mobile_regression" />
 	<parameter name="jenkinsJobExecutionOrder" value="3" />
 	<parameter name="jenkinsJobExecutionMode" value="continue" />
