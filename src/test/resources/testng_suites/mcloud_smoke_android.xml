@@ -1,0 +1,44 @@
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<!--
+	Smoke tests of a Zebrunner MCloud farm on Android, see "Run the mobile tests on a Zebrunner MCloud farm" in README.md:
+	MCLOUD_URL=https://mcloud.example.com MCLOUD_TOKEN=<token> mvn test -Dsuite=mcloud_smoke_android
+	The tests of the device run on any Android device (the dummies too), the tests of the apps on the devices of
+	MCLOUD_ANDROID_REAL_DEVICE_NAME / MCLOUD_ANDROID_REAL_UDID; -Dthread_count=<n> runs them on n devices at once.
+-->
+<suite name="MCloud smoke - Android" verbose="1" parallel="methods" thread-count="1">
+
+	<parameter name="suiteOwner" value="qpsdemo" />
+	<parameter name="mcloud.required" value="true" />
+
+	<listeners>
+		<listener class-name="com.zebrunner.carina.demo.mcloud.McloudListener" />
+	</listeners>
+
+	<test name="Android device">
+		<classes>
+			<class name="com.zebrunner.carina.demo.mcloud.AndroidDeviceSmokeTest">
+				<methods>
+					<exclude name="testDeviceReleasedAfterQuit" />
+				</methods>
+			</class>
+		</classes>
+	</test>
+
+	<test name="Android apps">
+		<classes>
+			<class name="com.zebrunner.carina.demo.mcloud.AndroidAppSmokeTest" />
+		</classes>
+	</test>
+
+	<!-- one at a time: another session of the suite would take the device between the two sessions of a test -->
+	<test name="Android device release" parallel="none">
+		<classes>
+			<class name="com.zebrunner.carina.demo.mcloud.AndroidDeviceSmokeTest">
+				<methods>
+					<include name="testDeviceReleasedAfterQuit" />
+				</methods>
+			</class>
+		</classes>
+	</test>
+
+</suite>
