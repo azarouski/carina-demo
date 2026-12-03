@@ -1,11 +1,13 @@
 package com.zebrunner.carina.demo.mcloud;
 
+import java.time.Duration;
 import java.util.Map;
 
 import org.apache.commons.lang3.StringUtils;
 import org.openqa.selenium.Dimension;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebDriverException;
+import org.openqa.selenium.support.ui.WebDriverWait;
 import org.testng.Assert;
 import org.testng.SkipException;
 import org.testng.annotations.Test;
@@ -32,6 +34,8 @@ public class AndroidDeviceSmokeTest extends AbstractMcloudSmokeTest {
         assertSessionDevice(driver, POOL);
         Dimension size = pure(driver).manage().window().getSize();
         Assert.assertTrue(size.getWidth() > 0 && size.getHeight() > 0, "Empty window: " + size);
+        Map<?, ?> info = (Map<?, ?>) executeMobile(driver, "deviceInfo", Map.of());
+        LOGGER.info("Device: {} {}, API {}, locale {}", info.get("manufacturer"), info.get("model"), info.get("apiVersion"), info.get("locale"));
     }
 
     @Test
@@ -59,8 +63,15 @@ public class AndroidDeviceSmokeTest extends AbstractMcloudSmokeTest {
     public void testHomeAndBackKeys() {
         AndroidDriver driver = pure(startSession("android", androidOptions(POOL)));
         driver.pressKey(new KeyEvent(AndroidKey.HOME));
-        String home = driver.getCurrentPackage();
-        Assert.assertTrue(StringUtils.isNotBlank(home), "No foreground package after HOME");
+        // a key is injected into the focused window: wait until the launcher has the focus
+        String[] last = { "" };
+        new WebDriverWait(driver, WAIT, Duration.ofMillis(500)).until(d -> {
+            String current = driver.getCurrentPackage();
+            boolean settled = StringUtils.isNotBlank(current) && current.equals(last[0]);
+            last[0] = current;
+            return settled;
+        });
+        String home = last[0];
         driver.pressKey(new KeyEvent(AndroidKey.BACK));
         Assert.assertTrue(StringUtils.isNotBlank(driver.getPageSource()), "No page source after BACK");
         LOGGER.info("Foreground package after HOME: {}", home);

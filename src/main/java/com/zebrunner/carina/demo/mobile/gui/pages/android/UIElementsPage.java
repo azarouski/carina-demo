@@ -84,6 +84,8 @@ public class UIElementsPage extends UIElementsPageBase implements IMobileUtils {
 
     @Override
     public void clickOnOtherRadioButton() {
+        // below the female radio button: off the screen of some devices
+        swipe(otherRadioButton, container, 10);
         otherRadioButton.click();
     }
 

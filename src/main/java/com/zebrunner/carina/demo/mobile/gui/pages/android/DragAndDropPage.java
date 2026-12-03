@@ -2,6 +2,8 @@ package com.zebrunner.carina.demo.mobile.gui.pages.android;
 
 import java.time.Duration;
 
+import org.openqa.selenium.Dimension;
+import org.openqa.selenium.Point;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.support.FindBy;
 
@@ -20,10 +22,8 @@ public class DragAndDropPage extends AbstractPage implements IMobileUtils {
     @FindBy(id = "io.appium.android.apis:id/drag_dot_3")
     private ExtendedWebElement downDestination;
 
-    @FindBy(id = "io.appium.android.apis:id/drag_dot_hidden")
-    private ExtendedWebElement diagonalDestination;
-
-    @FindBy(id = "io.appium.android.apis:id/drag_text")
+    // "Dropped!" or "No drop" after a drag; drag_text below it has no height, so it is not in the page source
+    @FindBy(id = "io.appium.android.apis:id/drag_result_text")
     private ExtendedWebElement dragAndDropMessage;
 
     public DragAndDropPage(WebDriver driver) {
@@ -39,11 +39,20 @@ public class DragAndDropPage extends AbstractPage implements IMobileUtils {
     }
 
     public void dragDiagonal() {
-        dragAndDrop(target, diagonalDestination,Duration.ofSeconds(2),Duration.ofSeconds(3));
+        // the hidden dot is visible only while a drag runs: drop on its place, right of dot 3 and under dot 2
+        Point from = center(target);
+        dragAndDrop(from.getX(), from.getY(), center(rightDestination).getX(), center(downDestination).getY(),
+                Duration.ofSeconds(2), Duration.ofSeconds(3));
+    }
+
+    private static Point center(ExtendedWebElement element) {
+        Point location = element.getLocation();
+        Dimension size = element.getSize();
+        return new Point(location.getX() + size.getWidth() / 2, location.getY() + size.getHeight() / 2);
     }
 
     public boolean isDragAndDropMessagePresent(){
-        return !dragAndDropMessage.getText().isBlank();
+        return "Dropped!".equals(dragAndDropMessage.getText());
     }
 
 }

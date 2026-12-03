@@ -139,14 +139,22 @@ public final class McloudConfig {
     }
 
     /**
-     * @return the hub URL without the token, for the logs
+     * @return the hub URL without the token and the host (the address of a farm is private too), for the logs
      */
     public static String getMaskedHubUrl() {
         return mask(getHubUrl());
     }
 
+    /**
+     * Hides the token and the host of the farm in a text, e.g. in an error message.
+     */
     public static String mask(String text) {
-        return text == null ? null : text.replaceAll("://[^@/\\s]*@", "://***@");
+        if (text == null) {
+            return null;
+        }
+        String masked = text.replaceAll("://[^@/\\s]*@", "://***@");
+        Optional<String> host = get(URL).map(url -> URI.create(url.replaceFirst("^(\\w+://)[^@/]*@", "$1")).getHost());
+        return host.filter(StringUtils::isNotBlank).map(h -> masked.replace(h, "<mcloud host>")).orElse(masked);
     }
 
     public static Optional<String> get(String key) {

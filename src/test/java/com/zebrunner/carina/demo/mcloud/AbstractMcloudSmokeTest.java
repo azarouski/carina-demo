@@ -78,7 +78,7 @@ public abstract class AbstractMcloudSmokeTest implements IAbstractTest {
         WebDriver driver = getDriver(name, capabilities);
         Capabilities actual = sessionCapabilities(driver);
         LOGGER.info("Session '{}' started in {} s on {} {} ({})", name, (System.currentTimeMillis() - start) / 1000,
-                actual.getPlatformName(), capability(actual, "platformVersion"), capability(actual, "deviceName"));
+                actual.getPlatformName(), capability(actual, "platformVersion"), deviceName(driver));
         return driver;
     }
 
@@ -118,6 +118,19 @@ public abstract class AbstractMcloudSmokeTest implements IAbstractTest {
         return "";
     }
 
+    /**
+     * @return the name of the device in the farm: the {@code deviceName} of the node of the grid
+     *         ({@code zebrunner:slotCapabilities}); Appium of Android answers the serial as {@code deviceName}
+     */
+    protected static String deviceName(WebDriver driver) {
+        Capabilities caps = sessionCapabilities(driver);
+        Object slot = caps.getCapability("zebrunner:slotCapabilities");
+        if (slot instanceof Map && ((Map<?, ?>) slot).get("deviceName") != null) {
+            return ((Map<?, ?>) slot).get("deviceName").toString();
+        }
+        return capability(caps, "deviceName");
+    }
+
     protected static String udid(WebDriver driver) {
         return capability(sessionCapabilities(driver), "udid", "deviceUDID");
     }
@@ -147,7 +160,7 @@ public abstract class AbstractMcloudSmokeTest implements IAbstractTest {
     protected static void assertSessionDevice(WebDriver driver, McloudConfig.Pool pool) {
         Capabilities caps = sessionCapabilities(driver);
         LOGGER.info("Session capabilities: platformName={}, platformVersion={}, deviceName={}", caps.getPlatformName(),
-                capability(caps, "platformVersion"), capability(caps, "deviceName"));
+                capability(caps, "platformVersion"), deviceName(driver));
         Assert.assertTrue(StringUtils.equalsIgnoreCase(String.valueOf(caps.getCapability("platformName")), pool.getPlatformName()),
                 "Unexpected platformName: " + caps.getCapability("platformName"));
         Assert.assertFalse(capability(caps, "platformVersion").isEmpty(), "No platformVersion in the session capabilities");
@@ -155,7 +168,7 @@ public abstract class AbstractMcloudSmokeTest implements IAbstractTest {
         Assert.assertFalse(udid.isEmpty(), "No udid in the session capabilities");
         pool.getUdid().ifPresent(filter -> Assert.assertTrue(McloudConfig.split(filter).contains(udid),
                 "The device of the session is not one of the udid filter of the pool " + pool.getKey()));
-        pool.getDeviceName().ifPresent(filter -> Assert.assertTrue(McloudConfig.split(filter).contains(capability(caps, "deviceName")),
+        pool.getDeviceName().ifPresent(filter -> Assert.assertTrue(McloudConfig.split(filter).contains(deviceName(driver)),
                 "The device of the session is not one of the deviceName filter of the pool " + pool.getKey()));
     }
 

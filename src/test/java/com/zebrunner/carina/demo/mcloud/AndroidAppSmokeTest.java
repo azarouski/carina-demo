@@ -44,6 +44,8 @@ public class AndroidAppSmokeTest extends AbstractMcloudSmokeTest {
     private UiAutomator2Options demoAppOptions() {
         UiAutomator2Options options = androidOptions(POOL);
         options.setApp(DEMO_APP);
+        // the splash screen of the app may be gone before Appium sees it on a fast device
+        options.setAppWaitActivity(DEMO_PACKAGE + ".*");
         return options;
     }
 
@@ -104,8 +106,10 @@ public class AndroidAppSmokeTest extends AbstractMcloudSmokeTest {
         WebDriver driver = startSession("demo-app", demoAppOptions());
         LoginPageBase loginPage = openDemoApp(driver).clickNextBtn();
         Assert.assertTrue(loginPage.isPageOpened(), "The login page is not opened after NEXT");
-        ((AndroidDriver) pure(driver)).pressKey(new KeyEvent(AndroidKey.BACK));
-        Assert.assertTrue(initPage(driver, WelcomePageBase.class).isPageOpened(), "BACK did not return to the welcome page");
+        AndroidDriver android = pure(driver);
+        android.pressKey(new KeyEvent(AndroidKey.BACK));
+        // the welcome screen finishes itself after NEXT, so BACK of the login screen leaves the app
+        waitFor(driver).until(d -> android.queryAppState(DEMO_PACKAGE) != ApplicationState.RUNNING_IN_FOREGROUND);
     }
 
     @Test
@@ -149,7 +153,8 @@ public class AndroidAppSmokeTest extends AbstractMcloudSmokeTest {
         options.setCapability("browserName", "Chrome");
         WebDriver driver = pure(startSession("chrome", options));
         driver.get("https://example.com/");
+        // only the title: the content of the page changes
         waitFor(driver).until(ExpectedConditions.titleIs("Example Domain"));
-        Assert.assertEquals(driver.findElement(By.tagName("h1")).getText(), "Example Domain");
+        Assert.assertTrue(driver.getCurrentUrl().startsWith("https://example.com"), "Unexpected URL: " + driver.getCurrentUrl());
     }
 }

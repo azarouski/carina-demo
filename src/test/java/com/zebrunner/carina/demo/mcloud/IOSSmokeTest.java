@@ -111,8 +111,9 @@ public class IOSSmokeTest extends AbstractMcloudSmokeTest {
         options.setCapability("browserName", "Safari");
         WebDriver driver = pure(startSession("safari", options));
         driver.get("https://example.com/");
+        // only the title: the content of the page changes
         waitFor(driver).until(ExpectedConditions.titleIs("Example Domain"));
-        Assert.assertEquals(driver.findElement(By.tagName("h1")).getText(), "Example Domain");
+        Assert.assertTrue(driver.getCurrentUrl().startsWith("https://example.com"), "Unexpected URL: " + driver.getCurrentUrl());
     }
 
     @Test
