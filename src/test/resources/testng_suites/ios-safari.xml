@@ -12,7 +12,7 @@
 
 	<!-- a Zebrunner MCloud farm of MCLOUD_URL (see README.md); nothing changes without it -->
 	<parameter name="mcloud.pool" value="ios" />
-	<parameter name="mcloud.capabilities" value="browserName=Safari" />
+	<parameter name="mcloud.capabilities" value="browserName=Safari;webviewConnectTimeout=20000" />
 	<listeners>
 		<listener class-name="com.zebrunner.carina.demo.mcloud.McloudListener" />
 	</listeners>

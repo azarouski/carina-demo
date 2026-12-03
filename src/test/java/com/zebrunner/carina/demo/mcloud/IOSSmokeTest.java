@@ -32,6 +32,14 @@ public class IOSSmokeTest extends AbstractMcloudSmokeTest {
     private static final By BACK_BUTTON = AppiumBy.iOSClassChain("**/XCUIElementTypeNavigationBar/XCUIElementTypeButton");
     private static final By SEARCH_FIELD = AppiumBy.className("XCUIElementTypeSearchField");
 
+    private XCUITestOptions safariOptions() {
+        XCUITestOptions options = iosOptions();
+        options.setCapability("browserName", "Safari");
+        // the remote debugger of a real device may list Safari after the default 5 s
+        options.setCapability("appium:webviewConnectTimeout", 20000);
+        return options;
+    }
+
     private XCUITestOptions settingsOptions() {
         XCUITestOptions options = iosOptions();
         options.setBundleId(SETTINGS);
@@ -107,8 +115,7 @@ public class IOSSmokeTest extends AbstractMcloudSmokeTest {
     @MethodOwner(owner = "qpsdemo")
     @TestLabel(name = "feature", value = { "mobile", "mcloud", "smoke" })
     public void testSafariOpensWebsite() {
-        XCUITestOptions options = iosOptions();
-        options.setCapability("browserName", "Safari");
+        XCUITestOptions options = safariOptions();
         WebDriver driver = pure(startSession("safari", options));
         driver.get("https://example.com/");
         // only the title: the content of the page changes
@@ -120,8 +127,7 @@ public class IOSSmokeTest extends AbstractMcloudSmokeTest {
     @MethodOwner(owner = "qpsdemo")
     @TestLabel(name = "feature", value = { "mobile", "mcloud", "smoke" })
     public void testRotation() {
-        XCUITestOptions options = iosOptions();
-        options.setCapability("browserName", "Safari");
+        XCUITestOptions options = safariOptions();
         IOSDriver ios = pure(startSession("safari", options));
         ios.get("https://example.com/");
         try {

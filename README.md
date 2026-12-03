@@ -62,4 +62,6 @@ MCLOUD_URL=https://mcloud.example.com MCLOUD_TOKEN=<access token> mvn clean test
 MCLOUD_URL=https://mcloud.example.com MCLOUD_TOKEN=<access token> mvn clean test -Dsuite=mcloud_smoke_ios -Dthread_count=2
 ```
 
+Safari of a real iPhone is automated through its Web Inspector: turn on Settings › Apps › Safari › Advanced › Web Inspector (iOS 17 and earlier: Settings › Safari › Advanced) on the iOS devices once, otherwise the Safari sessions fail with `The remote debugger did not return any connected web applications`.
+
 The sample suites `android`, `android-dragAndDrop`, `ios-preferences` and `ios-safari` run on the farm the same way (`-Dsuite=android`); without `MCLOUD_URL` they use the `selenium_url` and the capabilities of `_config.properties`. A `-Dcapabilities.<name>=<value>` wins over the capabilities of the suite. Run the suites of one platform at a time: the farm settings are set for the whole run.

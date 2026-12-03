@@ -33,7 +33,8 @@ public class PreferencesPage extends AbstractPage {
     }
 
     public boolean isGeneralBtnPresent() {
-        return generalButton.isElementPresent();
+        // present, not visible: the row may be under the floating search bar until clickGeneralBtn() drags it up
+        return generalButton.isPresent();
     }
 
     public boolean waitUntilGeneralBtnDisappear() {
